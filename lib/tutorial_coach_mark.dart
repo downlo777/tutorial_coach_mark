@@ -137,10 +137,17 @@ class TutorialCoachMark {
     }
   }
 
-  void finish() {
-    onFinish?.call();
-    _removeOverlay();
+void finish() {
+  // Fight IQ / FlutterFlow lifecycle fix:
+  // If Skip already removed the tutorial overlay,
+  // do not fire onFinish again during page disposal.
+  if (_overlayEntry == null) {
+    return;
   }
+
+  onFinish?.call();
+  _removeOverlay();
+}
 
   void skip() {
     bool removeOverlay = onSkip?.call() ?? true;
