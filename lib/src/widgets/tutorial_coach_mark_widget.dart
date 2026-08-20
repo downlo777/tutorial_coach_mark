@@ -8,6 +8,61 @@ import 'package:tutorial_coach_mark/src/target/target_position.dart';
 import 'package:tutorial_coach_mark/src/util.dart';
 import 'package:tutorial_coach_mark/src/widgets/animated_focus_light.dart';
 
+String _fightIqLocalizedSkipText(BuildContext context, String fallback) {
+  // If an app explicitly supplied its own custom Skip label,
+  // preserve that instead of overriding it.
+  if (fallback != 'SKIP') {
+    return fallback;
+  }
+
+  final locale = Localizations.localeOf(context);
+
+  final language = locale.languageCode.toLowerCase();
+  final script = locale.scriptCode?.toLowerCase();
+  final country = locale.countryCode?.toUpperCase();
+
+  // Traditional vs Simplified Chinese.
+  if (language == 'zh') {
+    if (script == 'hant' ||
+        country == 'HK' ||
+        country == 'TW' ||
+        country == 'MO') {
+      return '跳過';
+    }
+
+    return '跳过';
+  }
+
+  const labels = <String, String>{
+    'fr': 'Passer',
+    'es': 'Omitir',
+    'pt': 'Pular',
+    'de': 'Überspringen',
+    'ja': 'スキップ',
+    'th': 'ข้าม',
+    'km': 'រំលង',
+    'hi': 'छोड़ें',
+    'pa': 'ਛੱਡੋ',
+    'ko': '건너뛰기',
+    'tl': 'Laktawan',
+    'fil': 'Laktawan',
+    'ru': 'Пропустить',
+    'id': 'Lewati',
+    'vi': 'Bỏ qua',
+    'ar': 'تخطي',
+    'tr': 'Atla',
+    'it': 'Salta',
+    'pl': 'Pomiń',
+    'nl': 'Overslaan',
+    'sv': 'Hoppa över',
+    'fi': 'Ohita',
+    'nb': 'Hopp over',
+    'no': 'Hopp over',
+  };
+
+  return labels[language] ?? fallback;
+}
+
 class TutorialCoachMarkWidget extends StatefulWidget {
   const TutorialCoachMarkWidget({
     Key? key,
@@ -65,12 +120,14 @@ class TutorialCoachMarkWidget extends StatefulWidget {
   final int initialFocus;
 
   @override
-  TutorialCoachMarkWidgetState createState() => TutorialCoachMarkWidgetState();
+  TutorialCoachMarkWidgetState createState() =>
+      TutorialCoachMarkWidgetState();
 }
 
 class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
     implements TutorialCoachMarkController {
   final GlobalKey<AnimatedFocusLightState> _focusLightKey = GlobalKey();
+
   bool showContent = false;
   TargetFocus? currentTarget;
 
@@ -122,7 +179,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
             duration: const Duration(milliseconds: 300),
             child: _buildContents(),
           ),
-          _buildSkip()
+          _buildSkip(),
         ],
       ),
     );
@@ -136,6 +193,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
     List<Widget> children = <Widget>[];
 
     TargetPosition? target;
+
     try {
       target = getTargetCurrent(
         currentTarget!,
@@ -162,6 +220,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
       haloWidth = target.size.width > target.size.height
           ? target.size.width
           : target.size.height;
+
       haloHeight = haloWidth;
     } else {
       haloWidth = target.size.width;
@@ -187,6 +246,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
             bottom = null;
           }
           break;
+
         case ContentAlign.top:
           {
             weight = MediaQuery.of(context).size.width;
@@ -196,6 +256,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
                 (MediaQuery.of(context).size.height - positioned.dy);
           }
           break;
+
         case ContentAlign.left:
           {
             weight = positioned.dx - haloWidth;
@@ -204,6 +265,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
             bottom = null;
           }
           break;
+
         case ContentAlign.right:
           {
             left = positioned.dx + haloWidth;
@@ -212,6 +274,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
             weight = MediaQuery.of(context).size.width - left!;
           }
           break;
+
         case ContentAlign.custom:
           {
             left = i.customPosition!.left;
@@ -252,7 +315,8 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
           widget.targets.indexOf(currentTarget!) == widget.targets.length - 1;
     }
 
-    if (widget.hideSkip || (isLastTarget && !widget.showSkipInLastTarget)) {
+    if (widget.hideSkip ||
+        (isLastTarget && !widget.showSkipInLastTarget)) {
       return const SizedBox.shrink();
     }
 
@@ -266,7 +330,10 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
           child: IgnorePointer(
             child: widget.skipWidget ??
                 Text(
-                  widget.textSkip,
+                  _fightIqLocalizedSkipText(
+                    context,
+                    widget.textSkip,
+                  ),
                   style: widget.textStyleSkip,
                 ),
           ),
@@ -276,7 +343,7 @@ class TutorialCoachMarkWidgetState extends State<TutorialCoachMarkWidget>
 
     return Align(
       alignment: currentTarget?.alignSkip ?? widget.alignSkip,
-      child: (widget.useSafeArea)
+      child: widget.useSafeArea
           ? SafeArea(child: animatedWidget)
           : animatedWidget,
     );
